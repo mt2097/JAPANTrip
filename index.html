@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🇯🇵 Japan Trip V5.3</title>
+  <style>
+    :root {
+      /* === 🎨 親子柔和配色 === */
+      --primary: #54a0ff;       /* 主色：天空藍 */
+      --primary-dark: #2e86de;
+      --accent: #ff6b6b;        /* 強調色：珊瑚紅 */
+      --bg-body: #f7f9fc;
+      
+      /* 類別顏色 */
+      --color-spot: #ff6b6b;    /* 景點 */
+      --bg-spot: #fff0f0;
+      --color-food: #feca57;    /* 美食 */
+      --bg-food: #fffbf0;
+      --color-transport: #48dbfb; /* 交通 */
+      --bg-transport: #e0fcff;
+      --color-hotel: #1dd1a1;   /* 住宿 */
+      --bg-hotel: #e0f9f1;
+
+      --text-main: #2f3542;
+      --text-sub: #747d8c;
+      --card-bg: #ffffff;
+      --shadow: 0 8px 24px rgba(149, 157, 165, 0.15);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: var(--bg-body); color: var(--text-main);
+      padding-bottom: 100px; line-height: 1.5;
+    }
+
+    /* === Header === */
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 14px 20px; position: sticky; top: 0; z-index: 100;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+    
+    .header-actions { display: flex; gap: 8px; }
+    
+    .icon-btn {
+      background: #f1f2f6; border: none; cursor: pointer; padding: 8px; border-radius: 12px;
+      color: var(--text-sub); transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px;
+    }
+    .icon-btn:hover { background: var(--primary); color: #fff; }
+    .icon-btn svg { 
+      width: 22px; height: 22px; stroke-width: 2;
+    }
+
+    /* === Status Bar === */
+    .status-bar { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0 4px 0; scrollbar-width: none; }
+    .pill {
+      font-size: 12px; padding: 6px 12px; border-radius: 20px; background: #fff;
+      border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; color: var(--text-sub);
+    }
+    .pill.money { color: #f39c12; }
+    .pill.weather { color: var(--primary); }
+
+    /* === Day Nav (日期顯示優化) === */
+    .day-nav {
+      white-space: nowrap; overflow-x: auto; padding: 10px 20px; display: flex; gap: 12px; scrollbar-width: none;
+    }
+    .day-nav::-webkit-scrollbar { display: none; }
+    
+    .day-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 70px; /* 稍微加寬 */
+      height: 70px; 
+      background: #fff; border-radius: 16px;
+      color: var(--text-sub); cursor: pointer; border: 2px solid transparent;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: all 0.2s;
+      padding: 4px;
+    }
+    
+    /* Day X 標籤 */
+    .day-label { 
+      font-size: 11px; font-weight: 700; 
+      color: var(--primary); /* 使用主色調 */
+      margin-bottom: 2px; 
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* 日期 M/D */
+    .day-date { 
+      font-size: 16px; font-weight: 800; 
+      color: var(--text-main); 
+      line-height: 1.2;
+    }
+    
+    /* 星期幾 */
+    .day-week { 
+      font-size: 10px; font-weight: 500; 
+      color: #b2bec3; 
+    }
+
+    .day-chip.active {
+      background: var(--primary); 
+      box-shadow: 0 8px 15px rgba(84, 160, 255, 0.3); 
+      transform: translateY(-2px);
+    }
+    /* 激活狀態下的顏色反轉 */
+    .day-chip.active .day-label { color: #dff9fb; } /* 淺藍白 */
+    .day-chip.active .day-date { color: #fff; }
+    .day-chip.active .day-week { color: rgba(255,255,255,0.8); }
+
+    /* === Timeline Structure === */
+    .timeline-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+    .event-group { margin-bottom: 24px; position: relative; }
+    .timeline-item { display: flex; gap: 14px; position: relative; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: 52px; top: 40px; bottom: -40px;
+      width: 0px; border-left: 2px dashed #dfe4ea; z-index: 0;
+    }
+    .event-group:last-child .timeline-item::before { display: none; }
+
+    /* Route Button */
+    .route-connector {
+      position: absolute; left: 24px; top: -30px; width: 60px; height: 24px;
+      z-index: 5; text-align: center;
+    }
+    .btn-route-mini {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff; border: 1px solid #dfe4ea; border-radius: 12px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; color: var(--primary);
+      text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transform: translateX(12px); 
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-route-mini:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Time Column */
+    .time-col {
+      width: 45px; flex-shrink: 0; text-align: right;
+      display: flex; flex-direction: column; align-items: flex-end; padding-top: 10px; z-index: 1;
+    }
+    .time-text { font-size: 15px; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+    /* Card */
+    .card {
+      flex-grow: 1; background: var(--card-bg); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); position: relative; z-index: 1;
+      border: 1px solid rgba(0,0,0,0.03); transition: transform 0.2s; overflow: hidden;
+    }
+    .card::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+    .type-spot::after { background: var(--color-spot); }
+    .type-food::after { background: var(--color-food); }
+    .type-transport::after { background: var(--color-transport); }
+    .type-hotel::after { background: var(--color-hotel); }
+
+    /* Plan Switcher */
+    .plan-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .plan-tab {
+      flex: 1; text-align: center; padding: 6px; font-size: 12px; font-weight: 700;
+      background: #f1f2f6; border-radius: 8px; color: var(--text-sub); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .plan-tab.active { background: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .plan-content { display: none; animation: fadeIn 0.3s; }
+    .plan-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card Content */
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .card-title { font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0; line-height: 1.3; }
+    .price-tag {
+      font-size: 12px; font-family: monospace; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; background: #f1f2f6; color: var(--text-main);
+    }
+    .card-meta { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .meta-icon {
+      width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+    }
+    .type-spot .meta-icon { background: var(--bg-spot); }
+    .type-food .meta-icon { background: var(--bg-food); }
+    .type-transport .meta-icon { background: var(--bg-transport); }
+    .type-hotel .meta-icon { background: var(--bg-hotel); }
+    .card-note {
+      font-size: 13px; color: #636e72; background: #f8f9fa; padding: 10px; border-radius: 10px;
+      margin-top: 10px; line-height: 1.5; border-left: 3px solid #dfe6e9;
+    }
+    .card-actions { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; }
+    .action-link {
+      font-size: 12px; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 4px; transition: background 0.2s; border: none; cursor: pointer;
+    }
+    .link-map { background: #e3f2fd; color: #1976d2; }
+    .link-edit { background: #e2e6ea; color: #2f3542; }
+    .link-del { background: #ffebee; color: #c62828; }
+
+    /* FAB */
+    .fab {
+      position: fixed; bottom: 30px; right: 24px; width: 60px; height: 60px; border-radius: 24px;
+      background: var(--primary); color: #fff; border: none; box-shadow: 0 10px 25px rgba(84, 160, 255, 0.4);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 200; transition: transform 0.2s;
+    }
+    .fab:active { transform: scale(0.9); }
+    .fab svg { width: 30px; height: 30px; stroke-width: 2.5; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      z-index: 500; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+    }
+    @media(min-width: 600px) { .modal-overlay { align-items: center; } .modal { border-radius: 24px; width: 90%; padding: 32px; } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    h2 { margin: 0 0 20px 0; font-size: 18px; color: var(--primary-dark); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #e1e1e1; border-radius: 12px; background: #fdfdfd; }
+    .form-control:focus { border-color: var(--primary); background: #fff; }
+    .form-row { display: flex; gap: 12px; }
+
+    .type-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    .type-btn {
+      padding: 10px 4px; border: 1px solid transparent; border-radius: 12px; background: #f1f2f6; cursor: pointer;
+      font-size: 12px; font-weight: 600; text-align: center; color: var(--text-sub);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .type-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(84, 160, 255, 0.2); }
+    .type-icon { font-size: 18px; }
+
+    .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-submit { flex: 2; background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .btn-cancel { flex: 1; background: #fff; border: 1px solid #dcdde1; color: var(--text-sub); padding: 14px; border-radius: 14px; cursor: pointer; font-weight: 600; }
+    
+    /* Utilities */
+    .svg-icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #b2bec3; }
+
+    /* Calc */
+    .calc-display { background: #2f3542; color: #2ed573; padding: 20px; border-radius: 16px; font-family: monospace; font-size: 28px; text-align: right; margin-bottom: 16px; }
+    .twd-preview { font-size: 12px; color: var(--accent); font-weight: 700; text-align: right; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>
+      <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="var(--primary)">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path>
+        <path d="M12 6a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4z"></path>
+      </svg>
+      Japan Trip
+    </h1>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openCalc()" title="匯率">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/><line x1="8" y1="18" x2="8" y2="18"/></svg>
+      </button>
+      <button class="icon-btn" onclick="triggerImport()" title="匯入">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" onclick="exportData()" title="匯出">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn" onclick="clearData()" title="清空" style="color:#ff6b6b">
+        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="pill money" id="totalBudget">¥0</div>
+    <div class="pill weather" id="weatherBadge" onclick="fetchWeather()">
+      <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24"><path d="M17.5 19c0-1.7-1.3-3-3-3h-11a4 4 0 1 1 0-8h1a6 6 0 1 1 11.2 3.8"/></svg>
+      取得天氣
+    </div>
+  </div>
+</header>
+
+<input type="file" id="importFile" style="display: none" accept=".json" onchange="importData(this)" />
+<nav class="day-nav" id="dayNav"></nav>
+<main class="timeline-container" id="timelineList"></main>
+
+<button class="fab" onclick="openModal()">
+  <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">新增行程 / 備案</h2>
+    <p style="font-size:12px; color:#747d8c; margin-top:-10px; margin-bottom:16px;">💡 提示：如果輸入「相同的日期與時間」，系統會自動將它視為「備案 (方案B)」。</p>
+
+    <div class="type-selector">
+      <div class="type-btn active" onclick="setType('spot')" data-type="spot"><span class="type-icon">🎡</span> 景點</div>
+      <div class="type-btn" onclick="setType('food')" data-type="food"><span class="type-icon">🍔</span> 美食</div>
+      <div class="type-btn" onclick="setType('transport')" data-type="transport"><span class="type-icon">🚋</span> 交通</div>
+      <div class="type-btn" onclick="setType('hotel')" data-type="hotel"><span class="type-icon">🏨</span> 住宿</div>
+    </div>
+    <form id="addForm">
+      <div class="form-row">
+        <div class="form-group"><label>日期</label><input type="date" id="inpDate" class="form-control" required></div>
+        <div class="form-group"><label>時間</label><input type="time" id="inpTime" class="form-control" required></div>
+      </div>
+      <div class="form-group"><label>標題</label><input type="text" id="inpTitle" class="form-control" placeholder="例：迪士尼 / 備案：水族館" required></div>
+      <div class="form-group" id="locationGroup"><label>地點 (用於導航串接)</label><input type="text" id="inpLocation" class="form-control" placeholder="請輸入準確地址或地名"></div>
+      <div class="form-group" id="transportDetailGroup" style="display:none;">
+        <label>路線詳情</label>
+        <div class="form-row"><input type="text" id="inpFrom" class="form-control" placeholder="出發地"><input type="text" id="inpTo" class="form-control" placeholder="目的地"></div>
+      </div>
+      <div class="form-group">
+        <label>預算 (JPY) <span id="addCostPreview" class="twd-preview" style="float:right;"></span></label>
+        <input type="number" id="inpCost" class="form-control" placeholder="0" oninput="updateAddPreview(this.value)">
+      </div>
+      <div class="form-group"><label>備註</label><textarea id="inpNote" class="form-control" rows="2"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn-cancel" onclick="closeModal()">取消</button><button type="submit" class="btn-submit">儲存</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="calcOverlay">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">🧮 匯率計算</h2>
+      <button class="btn-cancel" style="padding:6px 12px; font-size:12px;" onclick="closeCalc()">關閉</button>
+    </div>
+    <div class="calc-display" id="calcDisplay">¥0</div>
+    <div style="font-size:20px; text-align:right; font-weight:800; color:#ff6b6b;" id="calcResult">≈ NT$0</div>
+    <div class="form-group" style="margin-top:20px;">
+      <input type="number" id="calcInput" class="form-control" style="font-size:20px; padding:16px;" placeholder="輸入日幣..." oninput="runCalc(this.value)" autofocus>
+    </div>
+    <div style="text-align:right; margin-top:10px; font-size:12px; color:#747d8c; text-decoration:underline; cursor:pointer;" onclick="changeRate()">匯率：<span id="currentRateLabel">0.22</span></div>
+    <div id="rateMeta" style="text-align:right; font-size:10px; color:#b2bec3; margin-top:4px;"></div>
+  </div>
+</div>
+
+<script>
+/* === Logic === */
+const STORAGE_KEY = "jp_trip_v5_3"; // Key version update
+const RATE_KEY = "jp_trip_rate_v5";
+const RATE_META_KEY = "jp_trip_rate_meta_v5";
+
+let events = [];
+let currentType = 'spot';
+let activeDate = '';
+let exchangeRate = parseFloat(localStorage.getItem(RATE_KEY)) || 0.22;
+let editingId = null;
+let rateMeta = JSON.parse(localStorage.getItem(RATE_META_KEY)) || { source: '預設', time: '未知' };
+
+function loadData() {
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    const oldKeys = ["jp_trip_v5_2", "jp_trip_v5_1", "jp_trip_v5"];
+    for (let k of oldKeys) {
+        let oldData = localStorage.getItem(k);
+        if (oldData) { raw = oldData; break; }
+    }
+  }
+  if (raw) events = JSON.parse(raw);
+  else events = [];
+  
+  updateRateUI(); updateBudget(); fetchExchangeRate(true);
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); updateBudget(); }
+
+/* Rate & Weather */
+function fetchExchangeRate(silent=false) {
+  fetch('https://open.er-api.com/v6/latest/JPY')
+    .then(res => res.json())
+    .then(data => {
+      if(data && data.rates && data.rates.TWD) {
+        exchangeRate = data.rates.TWD;
+        const updateTime = new Date(data.time_last_update_unix * 1000).toLocaleString();
+        rateMeta = { source: 'ExchangeRate-API', time: updateTime };
+        localStorage.setItem(RATE_KEY, exchangeRate);
+        localStorage.setItem(RATE_META_KEY, JSON.stringify(rateMeta));
+        updateRateUI(); updateBudget(); 
+        if(!silent) alert(`匯率已更新！\n1 JPY ≈ ${exchangeRate.toFixed(4)} TWD`);
+      }
+    }).catch(() => { if(!silent) alert("網路連線失敗，使用舊匯率"); });
+}
+
+function changeRate() {
+  const r = prompt("手動匯率:", exchangeRate); 
+  if(r && !isNaN(r)) { 
+    exchangeRate = parseFloat(r);
+    rateMeta = { source: '手動設定', time: new Date().toLocaleString() };
+    localStorage.setItem(RATE_KEY, exchangeRate);
+    localStorage.setItem(RATE_META_KEY, JSON.stringify(rateMeta));
+    updateRateUI(); updateBudget(); 
+  }
+}
+
+function updateRateUI() { 
+  document.getElementById('currentRateLabel').textContent = exchangeRate.toFixed(4);
+  const metaDiv = document.getElementById('rateMeta');
+  if (metaDiv) {
+    metaDiv.innerHTML = `資料來源：${rateMeta.source}<br>更新時間：${rateMeta.time}`;
+  }
+}
+
+function updateBudget() {
+  const total = events.reduce((sum, item) => sum + (Number(item.cost) || 0), 0);
+  const twd = Math.round(total * exchangeRate);
+  document.getElementById('totalBudget').textContent = `¥${total.toLocaleString()} (約 NT$${twd.toLocaleString()})`;
+}
+function fetchWeather() {
+  const b = document.getElementById('weatherBadge'); b.innerHTML = `⏳...`;
+  if(!navigator.geolocation) { getWeatherFromApi(35.6895, 139.6917, "🗼 東京"); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => getWeatherFromApi(p.coords.latitude, p.coords.longitude, "📍 現在地"),
+    () => getWeatherFromApi(35.6895, 139.6917, "🗼 東京"), {timeout:5000}
+  );
+}
+function getWeatherFromApi(lat, lon, label) {
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+    .then(r=>r.json()).then(d => {
+      const code = d.current_weather.weathercode; let icon = "☁️";
+      if(code<=1) icon="☀️"; else if(code>=95) icon="⛈"; else if(code>=61) icon="🌧";
+      document.getElementById('weatherBadge').innerHTML = `${label} ${icon} ${d.current_weather.temperature}°C`;
+    }).catch(()=>{ document.getElementById('weatherBadge').innerHTML = "⚠️"; });
+}
+
+/* Rendering Logic */
+function getUniqueDates() {
+  const d = [...new Set(events.map(e => e.date))].sort();
+  return d.length ? d : [new Date().toISOString().slice(0,10)];
+}
+
+// === 日期顯示邏輯更新 ===
+function renderDayNav() {
+  const dates = getUniqueDates();
+  if (!activeDate || !dates.includes(activeDate)) activeDate = dates[0];
+  const nav = document.getElementById('dayNav');
+  
+  nav.innerHTML = dates.map((d, i) => {
+    const obj = new Date(d);
+    const dayName = obj.toLocaleDateString('zh-TW', { weekday: 'short' });
+    const month = obj.getMonth() + 1;
+    const date = obj.getDate();
+    const dateStr = `${month}/${date}`; // M/D 格式
+    
+    return `
+      <div class="day-chip ${d === activeDate ? 'active' : ''}" onclick="activeDate='${d}';renderDayNav();renderTimeline();">
+        <span class="day-label">Day ${i+1}</span>
+        <strong class="day-date">${dateStr}</strong>
+        <span class="day-week">${dayName}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTimeline() {
+  const container = document.getElementById('timelineList');
+  const dayEvents = events.filter(e => e.date === activeDate).sort((a, b) => a.time.localeCompare(b.time));
+
+  if (dayEvents.length === 0) {
+    container.innerHTML = `<div class="empty-state"><p style="font-size:40px;margin-bottom:10px">🎠</p><p>這天還沒有行程<br>點擊 ＋ 新增</p></div>`;
+    return;
+  }
+
+  const groupedEvents = [];
+  dayEvents.forEach(evt => {
+    const lastGroup = groupedEvents[groupedEvents.length - 1];
+    if (lastGroup && lastGroup[0].time === evt.time) {
+      lastGroup.push(evt); 
+    } else {
+      groupedEvents.push([evt]); 
+    }
+  });
+
+  let lastLocation = null; 
+  let html = "";
+
+  groupedEvents.forEach((group, index) => {
+    const mainEvent = group[0]; 
+    const groupId = mainEvent.id; 
+
+    // Smart Routing
+    let routeBtn = "";
+    if (lastLocation) {
+      const planLocations = group.map(e => {
+          if (e.type === 'transport' && e.to) return e.to;
+          return e.location || '';
+      });
+      
+      const defaultLoc = planLocations[0];
+      const defaultUrl = defaultLoc ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(lastLocation)}&destination=${encodeURIComponent(defaultLoc)}&travelmode=transit` : '#';
+      
+      if (planLocations.some(loc => loc !== '')) {
+          routeBtn = `
+            <div class="timeline-item">
+              <div class="route-connector" 
+                   id="route-connector-${groupId}" 
+                   data-prev-loc="${lastLocation}" 
+                   data-plan-locs="${planLocations.join('|').replace(/"/g, '"')}"
+                   data-group-size="${group.length}">
+                <a href="${defaultUrl}" target="_blank" class="btn-route-mini" id="route-link-${groupId}">
+                  ⬇ 路線導航 ${group.length > 1 ? '(前往 方案 A)' : ''}
+                </a>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    if (mainEvent.location) lastLocation = mainEvent.location;
+    if (mainEvent.type === 'transport' && mainEvent.to) lastLocation = mainEvent.to; 
+
+    let cardContent = "";
+    if (group.length > 1) {
+      const tabHeaders = group.map((e, i) => 
+        `<div class="plan-tab ${i===0?'active':''}" onclick="switchTab(this, ${i}, '${groupId}')">方案 ${String.fromCharCode(65+i)}</div>`
+      ).join('');
+      
+      const tabBodies = group.map((e, i) => 
+        `<div class="plan-content ${i===0?'active':''}">
+           ${renderCardInner(e)}
+         </div>`
+      ).join('');
+
+      cardContent = `<div class="plan-tabs">${tabHeaders}</div>${tabBodies}`;
+    } else {
+      cardContent = renderCardInner(mainEvent);
+    }
+
+    html += `
+      ${routeBtn}
+      <div class="event-group" id="group-${groupId}">
+        <div class="timeline-item">
+          <div class="time-col"><span class="time-text">${mainEvent.time}</span></div>
+          <div class="card type-${mainEvent.type}">
+            ${cardContent}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderCardInner(item) {
+  let typeIcon = item.type==='food'?'🍔':item.type==='transport'?'🚋':item.type==='hotel'?'🏨':'🎡';
+  let mapLink = item.location ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" class="action-link link-map"><svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> 導航</a>` : '';
+  const costHtml = item.cost > 0 ? `<span class="price-tag">¥${Number(item.cost).toLocaleString()}</span>` : '';
+  let subInfo = item.type === 'transport' ? `${item.from||'起點'} ➝ ${item.to||'終點'}` : (item.location || '');
+  let noteHtml = item.note ? `<div class="card-note">${item.note.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">連結</a>')}</div>` : '';
+  
+  return `
+    <div class="card-header"><h3 class="card-title">${item.title}</h3>${costHtml}</div>
+    <div class="card-meta"><div class="meta-icon">${typeIcon}</div><span>${subInfo}</span></div>
+    ${noteHtml}
+    <div class="card-actions">
+      ${mapLink}
+      <button class="action-link link-edit" onclick="editItem('${item.id}')">✏️ 編輯</button>
+      <button class="action-link link-del" style="border:none;cursor:pointer;background:#ffebee;color:#c62828;" onclick="deleteItem('${item.id}')">🗑 刪除</button>
+    </div>
+  `;
+}
+
+function switchTab(el, index, groupId) {
+  const parent = el.closest('.card');
+  parent.querySelectorAll('.plan-tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.plan-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  parent.querySelectorAll('.plan-content')[index].classList.add('active');
+  updateRouteLink(groupId, index);
+}
+
+function updateRouteLink(groupId, planIndex) {
+  const connector = document.getElementById(`route-connector-${groupId}`);
+  const linkBtn = document.getElementById(`route-link-${groupId}`);
+
+  if (connector && linkBtn) {
+    const prevLoc = connector.dataset.prevLoc;
+    const planLocs = connector.dataset.planLocs.split('|');
+    const isMultiPlan = connector.dataset.groupSize > 1;
+
+    if (planIndex >= planLocs.length) return;
+    const currentLoc = planLocs[planIndex];
+
+    if (prevLoc && currentLoc) {
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(prevLoc)}&destination=${encodeURIComponent(currentLoc)}&travelmode=transit`;
+        linkBtn.href = url;
+        if (isMultiPlan) {
+            linkBtn.textContent = `⬇ 路線導航 (前往 方案 ${String.fromCharCode(65 + planIndex)})`;
+        } else {
+            linkBtn.textContent = `⬇ 路線導航`;
+        }
+        linkBtn.style.opacity = '1';
+        linkBtn.style.pointerEvents = 'auto';
+    } else {
+        linkBtn.href = '#';
+        linkBtn.textContent = `⬇ 尚無地點資訊`;
+        linkBtn.style.opacity = '0.5';
+        linkBtn.style.pointerEvents = 'none';
+    }
+  }
+}
+
+/* Modals & Forms */
+const modal = document.getElementById('modalOverlay');
+const form = document.getElementById('addForm');
+
+function resetForm() {
+  document.getElementById('addForm').reset();
+  editingId = null;
+  document.getElementById('modalTitle').textContent = "新增行程 / 備案";
+  document.getElementById('inpDate').value = activeDate;
+  document.getElementById('inpTime').value = "09:00";
+  updateAddPreview(0);
+  setType('spot');
+}
+
+function openModal() { 
+  resetForm();
+  modal.classList.add('open'); 
+}
+
+function closeModal() { modal.classList.remove('open'); }
+
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+function editItem(id) {
+  const item = events.find(e => e.id === id);
+  if (!item) return;
+
+  editingId = id;
+  document.getElementById('modalTitle').textContent = "編輯行程";
+  
+  document.getElementById('inpDate').value = item.date;
+  document.getElementById('inpTime').value = item.time;
+  document.getElementById('inpTitle').value = item.title;
+  document.getElementById('inpLocation').value = item.location || "";
+  document.getElementById('inpFrom').value = item.from || "";
+  document.getElementById('inpTo').value = item.to || "";
+  document.getElementById('inpCost').value = item.cost || "";
+  document.getElementById('inpNote').value = item.note || "";
+  
+  updateAddPreview(item.cost || 0);
+  setType(item.type);
+  
+  modal.classList.add('open');
+}
+
+function setType(type) {
+  currentType = type; 
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  const locGroup = document.getElementById('locationGroup'); 
+  const transGroup = document.getElementById('transportDetailGroup');
+  if (type === 'transport') { 
+    locGroup.style.display='none'; 
+    transGroup.style.display='block'; 
+  } else { 
+    locGroup.style.display='block'; 
+    transGroup.style.display='none'; 
+  }
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const formData = {
+    type: currentType,
+    date: document.getElementById('inpDate').value, 
+    time: document.getElementById('inpTime').value,
+    title: document.getElementById('inpTitle').value, 
+    location: document.getElementById('inpLocation').value,
+    from: document.getElementById('inpFrom').value, 
+    to: document.getElementById('inpTo').value,
+    cost: document.getElementById('inpCost').value, 
+    note: document.getElementById('inpNote').value
+  };
+
+  if (editingId) {
+    const index = events.findIndex(e => e.id === editingId);
+    if (index !== -1) {
+      events[index] = { ...events[index], ...formData };
+    }
+  } else {
+    events.push({
+      id: Date.now().toString(),
+      ...formData
+    });
+  }
+
+  saveData(); 
+  if (editingId && formData.date !== activeDate) {
+      activeDate = formData.date;
+  }
+  
+  renderDayNav(); 
+  renderTimeline(); 
+  closeModal();
+});
+
+function deleteItem(id) { if(confirm('刪除？')) { events = events.filter(e => e.id !== id); saveData(); renderTimeline(); } }
+function clearData() { if(confirm('清空？')) { events=[]; saveData(); location.reload(); } }
+function exportData() { const blob=new Blob([JSON.stringify(events,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Trip_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+function triggerImport() { document.getElementById('importFile').click(); }
+function importData(input) { const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{events=JSON.parse(e.target.result);saveData();location.reload();}catch{alert("格式錯誤");} }; r.readAsText(f); input.value=''; }
+function openCalc() { document.getElementById('calcOverlay').classList.add('open'); setTimeout(()=>document.getElementById('calcInput').focus(),300); }
+function closeCalc() { document.getElementById('calcOverlay').classList.remove('open'); }
+function runCalc(v) { const j=parseFloat(v)||0; document.getElementById('calcDisplay').textContent=`¥${j.toLocaleString()}`; document.getElementById('calcResult').textContent=`≈ NT$${Math.round(j*exchangeRate).toLocaleString()}`; }
+function updateAddPreview(v) { const j=parseFloat(v)||0; document.getElementById('addCostPreview').textContent=j>0?`≈ NT$${Math.round(j*exchangeRate)}`:''; }
+
+loadData(); renderDayNav(); renderTimeline();
+</script>
+</body>
+</html>
